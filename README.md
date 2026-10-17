@@ -7,8 +7,15 @@ Business website for DevWorks AI LLC. Built with Vite + React + TypeScript, depl
 - **Vite 8** — fast builds, static output
 - **React 19** — component-driven UI
 - **TypeScript** — strict mode
+- **Tailwind CSS v4** — utility styling; design tokens live in `src/index.css`
+- **Schibsted Grotesk + Hanken Grotesk + JetBrains Mono** — bundled via Fontsource (no external font requests)
+- **lucide-react** — icons
 - **react-router-dom** — client-side routing with GitHub Pages SPA redirect
 - **GitHub Pages** — static hosting via Actions
+
+## Design System
+
+Light-first editorial look (off-white, deep forest ink, one green accent). Dark mode is opt-in through the header toggle and is stored in `localStorage`. Colors are CSS variables (`--paper`, `--ink`, `--accent`, `--logo-*`) swapped by `:root[data-theme='dark']`.
 
 ## Local Development
 
@@ -31,22 +38,30 @@ npm run preview
 ```
 src/
 ├── components/
-│   ├── Header.tsx        # Sticky nav with mobile menu
-│   ├── Footer.tsx        # Footer with CTA banner
+│   ├── Layout.tsx        # Header + outlet + footer shell
+│   ├── Header.tsx        # Sticky nav, wordmark, mobile menu
+│   ├── Footer.tsx
+│   ├── Logo.tsx          # Theme-aware brand mark (inline SVG)
+│   ├── ThemeToggle.tsx   # Light/dark switch
+│   ├── ContactCTA.tsx    # Shared contact block
+│   ├── PharmaChat.tsx    # Inspection readiness demo (styles in chat.css)
+│   └── ui.tsx            # Container, Reveal, SectionHead, ButtonLink, TextLink
+├── lib/cn.ts             # Class name helper
 ├── pages/
-│   ├── Landing.tsx       # Chooser: Web vs Pharma
-│   ├── WebSite.tsx       # Web development site (single page)
-│   ├── Pharma.tsx        # AI for Pharma page
-│   └── pages.css         # Landing + Pharma styles
-├── sections/             # Sections used by WebSite.tsx
+│   ├── Home.tsx          # Homepage: practice areas, approach
+│   ├── WebSite.tsx       # Engineering & web page
+│   └── Pharma.tsx        # AI for Pharma page
 ├── constants.ts          # Shared site config
-├── index.css             # Global styles + design system
+├── index.css             # Tailwind import, tokens, base styles
+├── chat.css              # Chat demo styles
 ├── main.tsx              # Entry point
 └── App.tsx               # Router config
 public/
 ├── CNAME                 # Custom domain for GitHub Pages
 ├── 404.html              # SPA redirect for GitHub Pages
-├── favicon.svg
+├── favicon.svg           # Tree-only mark
+├── apple-touch-icon.png
+├── og-image.png          # Social share image
 ├── robots.txt
 └── sitemap.xml
 ```

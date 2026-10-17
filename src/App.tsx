@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import ThemeToggle from './components/ThemeToggle';
-import Landing from './pages/Landing';
+import Layout from './components/Layout';
+import Home from './pages/Home';
 import WebSite from './pages/WebSite';
 import Pharma from './pages/Pharma';
 
@@ -24,12 +24,13 @@ export default function App() {
   return (
     <BrowserRouter>
       <ScrollManager />
-      <ThemeToggle />
       <Routes>
-        <Route path="/" element={<Landing />} />
-        <Route path="/web" element={<WebSite />} />
-        <Route path="/pharma" element={<Pharma />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route element={<Layout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/web" element={<WebSite />} />
+          <Route path="/pharma" element={<Pharma />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   );
