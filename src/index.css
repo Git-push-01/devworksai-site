@@ -40,6 +40,41 @@
   --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --max-w: 1120px;
   --section-pad: 120px;
+
+  --nav-bg: rgba(255, 255, 255, 0.92);
+  --nav-bg-solid: rgba(255, 255, 255, 0.98);
+  --footer-bg: var(--ink);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #f4f4f6;
+  --ink-soft: #d4d4da;
+  --ink-muted: #a1a1aa;
+  --surface: #141418;
+  --surface-warm: #1b1b21;
+  --surface-tint: #23232b;
+
+  --accent: #8b7cf6;
+  --accent-soft: #6c5ce7;
+  --accent-deep: #a89cff;
+  --accent-bg: #23203d;
+  --accent-bg-deep: #2f2a55;
+
+  --green-bg: #17291f;
+  --orange-bg: #2e2316;
+  --blue-bg: #17232e;
+
+  --border: #2c2c35;
+  --border-hover: #43434f;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+
+  --nav-bg: rgba(20, 20, 24, 0.85);
+  --nav-bg-solid: rgba(20, 20, 24, 0.98);
+  --footer-bg: #0c0c0f;
 }
 
 /* ── Reset ── */
@@ -211,7 +246,7 @@ nav {
   left: 0;
   right: 0;
   z-index: 100;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--nav-bg);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border-bottom: 1px solid var(--border);
@@ -315,7 +350,7 @@ nav.scrolled {
   top: 68px;
   left: 0;
   right: 0;
-  background: rgba(255, 255, 255, 0.98);
+  background: var(--nav-bg-solid);
   backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--border);
   padding: 16px 28px 24px;
@@ -956,7 +991,7 @@ nav.scrolled {
 
 /* ═══════ FOOTER ═══════ */
 footer {
-  background: var(--ink);
+  background: var(--footer-bg);
   color: rgba(255, 255, 255, 0.55);
   padding: 64px 28px 40px;
 }

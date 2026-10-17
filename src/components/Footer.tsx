@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { SITE } from '../constants';
 
 export default function Footer() {
@@ -6,10 +7,10 @@ export default function Footer() {
       <div className="footer-inner">
         <div className="footer-grid">
           <div className="footer-brand">
-            <a href="#" className="logo">
+            <Link to="/" className="logo">
               <div className="logo-icon" />
               {SITE.name}
-            </a>
+            </Link>
             <p>
               AI-first software engineering and consulting. Practical systems for
               teams that ship.

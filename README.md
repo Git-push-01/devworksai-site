@@ -33,14 +33,12 @@ src/
 ├── components/
 │   ├── Header.tsx        # Sticky nav with mobile menu
 │   ├── Footer.tsx        # Footer with CTA banner
-│   ├── Layout.tsx        # Shared layout (header/main/footer)
-│   └── ScrollToTop.tsx   # Reset scroll on route change
 ├── pages/
-│   ├── Home.tsx          # Hero, value props, previews
-│   ├── Services.tsx      # Full service offerings
-│   ├── About.tsx         # Company positioning
-│   ├── Capabilities.tsx  # Capability/case-study cards
-│   └── Contact.tsx       # Email CTA, engagement types
+│   ├── Landing.tsx       # Chooser: Web vs Pharma
+│   ├── WebSite.tsx       # Web development site (single page)
+│   ├── Pharma.tsx        # AI for Pharma page
+│   └── pages.css         # Landing + Pharma styles
+├── sections/             # Sections used by WebSite.tsx
 ├── constants.ts          # Shared site config
 ├── index.css             # Global styles + design system
 ├── main.tsx              # Entry point
@@ -168,7 +166,8 @@ dig devworksai.io MX +short
 - The `public/CNAME` file is included in every build — GitHub Pages needs it to serve the custom domain.
 - The `public/404.html` handles SPA routing — GitHub Pages returns it for unknown paths, and the script redirects back to the React router.
 - All contact is via `mailto:` links — no backend or form service required.
-- Social links (LinkedIn, GitHub) are placeholder URLs in `src/constants.ts` — update when ready.
+- Social links (LinkedIn, GitHub) live in `src/constants.ts`. LinkedIn points to the company page; the GitHub URL is still a placeholder — update when ready.
+- Routes: `/` is a chooser, `/web` is the web development site, `/pharma` is the AI for Pharma page.
 
 ## License
 

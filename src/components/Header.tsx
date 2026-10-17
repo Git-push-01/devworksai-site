@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { SITE } from '../constants';
 
 const navLinks = [
@@ -29,10 +30,10 @@ export default function Header() {
   return (
     <nav className={scrolled ? 'scrolled' : undefined}>
       <div className="nav-inner">
-        <a href="#" className="logo" onClick={closeMenu}>
+        <Link to="/" className="logo" onClick={closeMenu}>
           <div className="logo-icon" />
           {SITE.name}
-        </a>
+        </Link>
 
         <ul className="nav-links">
           {navLinks.map((link) => (
