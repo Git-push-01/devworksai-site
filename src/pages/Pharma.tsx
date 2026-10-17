@@ -82,7 +82,11 @@ export default function Pharma() {
           <div className="container">
             <div className="section-header-centered">
               <div className="section-eyebrow">Live demo</div>
-              <h2 className="section-heading">Try the safety intake assistant</h2>
+              <h2 className="section-heading">Inspection readiness assistant</h2>
+              <p className="hero-sub">
+                Ask whether a process is required by FDA or ICH pharmacovigilance rules. Answers cite the source and
+                include a suggested response for the inspector.
+              </p>
             </div>
             <PharmaChat />
           </div>
