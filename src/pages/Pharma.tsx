@@ -1,7 +1,6 @@
-import { Link } from 'react-router-dom';
-import ContactCTA from '../components/ContactCTA';
 import PharmaChat from '../components/PharmaChat';
-import { ButtonLink, Container, Reveal, SectionHead } from '../components/ui';
+import { Container, PageHero, Reveal, SectionHead, TextLink } from '../components/ui';
+import { pad2 } from '../lib/pad2';
 
 // Draft copy; to be refined in the messaging pass.
 const steps = [
@@ -25,32 +24,17 @@ export default function Pharma() {
   return (
     <>
       <section className="border-b border-rule">
-        <Container className="pb-16 pt-20 md:pb-24 md:pt-32">
-          <Reveal>
-            <p className="label">AI for pharma</p>
-            <h1 className="display mt-8 max-w-5xl text-[3.25rem] sm:text-[4.5rem] md:text-[7rem]">
-              AI workflows for <em>pharmacovigilance.</em>
-            </h1>
-          </Reveal>
-          <Reveal delay={120} className="mt-10 grid gap-10 md:grid-cols-12">
-            <p className="max-w-xl text-xl leading-relaxed text-ink-2 md:col-span-6">
-              Faster, more consistent drug safety operations with AI that keeps people in the loop.
-            </p>
-            <div className="flex flex-wrap items-start gap-4 md:col-span-6 md:justify-end">
-              <ButtonLink to="/pharma#contact">Get in touch</ButtonLink>
-              <ButtonLink to="/pharma#demo" variant="outline">
-                Try the demo
-              </ButtonLink>
-            </div>
-          </Reveal>
-        </Container>
+        <PageHero
+          label="AI for pharma"
+          title={<>AI workflows for <em>pharmacovigilance.</em></>}
+          lead="Faster, more consistent drug safety operations with AI that keeps people in the loop."
+          primary={{ to: '/pharma#contact', label: 'Get in touch' }}
+          secondary={{ to: '/pharma#demo', label: 'Try the demo' }}
+        />
         <Container>
           <ul className="grid border-t border-rule md:grid-cols-3">
             {assurances.map((a) => (
-              <li
-                key={a}
-                className="border-b border-rule py-5 font-mono text-xs uppercase tracking-wider text-ink-2 md:border-b-0 md:border-r md:px-8 md:first:pl-0 md:last:border-r-0"
-              >
+              <li key={a} className="col-cell label py-5">
                 {a}
               </li>
             ))}
@@ -67,9 +51,9 @@ export default function Pharma() {
                 as="li"
                 key={s.title}
                 delay={i * 80}
-                className="border-b border-rule py-10 md:border-b-0 md:border-r md:px-8 md:first:pl-0 md:last:border-r-0 md:last:pr-0"
+                className="col-cell py-10"
               >
-                <span className="display text-7xl text-accent">0{i + 1}</span>
+                <span className="display text-7xl text-accent">{pad2(i)}</span>
                 <h3 className="mt-6 text-xl font-semibold">{s.title}</h3>
                 <p className="mt-3 text-ink-2">{s.desc}</p>
               </Reveal>
@@ -90,12 +74,9 @@ export default function Pharma() {
 
       <div className="border-t border-rule py-6 text-center text-sm text-ink-2">
         Looking for web or engineering work?{' '}
-        <Link to="/web" className="border-b border-ink text-ink hover:border-accent hover:text-accent">
-          See our engineering practice
-        </Link>
+        <TextLink to="/web">See our engineering practice</TextLink>
       </div>
 
-      <ContactCTA />
     </>
   );
 }

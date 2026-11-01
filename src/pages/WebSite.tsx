@@ -8,8 +8,8 @@ import {
   Network,
   Workflow,
 } from 'lucide-react';
-import ContactCTA from '../components/ContactCTA';
-import { ButtonLink, Container, Reveal, SectionHead, TextLink } from '../components/ui';
+import { Container, TagList, IndexLabel, PageHero, Reveal, SectionHead, TextLink } from '../components/ui';
+import { pad2 } from '../lib/pad2';
 
 const services = [
   {
@@ -89,26 +89,14 @@ export default function WebSite() {
   return (
     <>
       <section className="border-b border-rule">
-        <Container className="pb-20 pt-20 md:pb-28 md:pt-32">
-          <Reveal>
-            <p className="label">Engineering &amp; web</p>
-            <h1 className="display mt-8 max-w-5xl text-[3.25rem] sm:text-[4.5rem] md:text-[7rem]">
-              Your engineering partner for <em>AI that actually ships.</em>
-            </h1>
-          </Reveal>
-          <Reveal delay={120} className="mt-10 grid gap-10 md:grid-cols-12">
-            <p className="max-w-xl text-xl leading-relaxed text-ink-2 md:col-span-6">
-              We help teams implement practical AI workflows, automation systems, and engineering
-              infrastructure, grounded in real implementation, not hype.
-            </p>
-            <div className="flex flex-wrap items-start gap-4 md:col-span-6 md:justify-end">
-              <ButtonLink to="/web#contact">Let&rsquo;s talk</ButtonLink>
-              <ButtonLink to="/web#services" variant="outline">
-                Our services
-              </ButtonLink>
-            </div>
-          </Reveal>
-        </Container>
+        <PageHero
+          className="pb-20 md:pb-28"
+          label={<>Engineering &amp; web</>}
+          title={<>Your engineering partner for <em>AI that actually ships.</em></>}
+          lead="We help teams implement practical AI workflows, automation systems, and engineering infrastructure, grounded in real implementation, not hype."
+          primary={{ to: '/web#contact', label: <>Let&rsquo;s talk</> }}
+          secondary={{ to: '/web#services', label: 'Our services' }}
+        />
       </section>
 
       <section id="services" className="py-24 md:py-36">
@@ -123,7 +111,7 @@ export default function WebSite() {
                 as="li"
                 key={s.title}
                 delay={i * 80}
-                className="border-b border-rule py-10 md:border-b-0 md:border-r md:px-8 md:first:pl-0 md:last:border-r-0 md:last:pr-0"
+                className="col-cell py-10"
               >
                 <p className="label text-accent">{s.phase}</p>
                 <h3 className="display mt-4 text-4xl">{s.title}</h3>
@@ -144,11 +132,7 @@ export default function WebSite() {
                 className="grid gap-8 border-b border-rule py-12 md:grid-cols-12 md:gap-10 md:py-16"
               >
                 <div className="md:col-span-3">
-                  <p className="label">
-                    <span className="text-accent">0{i + 1}</span>
-                    <span className="mx-2 text-rule">/</span>
-                    {f.label}
-                  </p>
+                  <IndexLabel index={pad2(i)}>{f.label}</IndexLabel>
                 </div>
                 <div className="md:col-span-5">
                   <h3 className="display text-4xl md:text-5xl">{f.title}</h3>
@@ -200,17 +184,11 @@ export default function WebSite() {
                 key={w.title}
                 className="grid gap-5 border-b border-rule py-10 md:grid-cols-12 md:gap-10 md:py-12"
               >
-                <span className="font-mono text-sm text-accent md:col-span-1">0{i + 1}</span>
+                <span className="font-mono text-sm text-accent md:col-span-1">{pad2(i)}</span>
                 <h3 className="display text-3xl md:col-span-5 md:text-4xl">{w.title}</h3>
                 <div className="md:col-span-5 md:col-start-8">
                   <p className="text-ink-2">{w.text}</p>
-                  <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-1">
-                    {w.tags.map((t) => (
-                      <li key={t} className="label">
-                        {t}
-                      </li>
-                    ))}
-                  </ul>
+                  <TagList tags={w.tags} />
                 </div>
               </Reveal>
             ))}
@@ -254,7 +232,6 @@ export default function WebSite() {
         </Container>
       </section>
 
-      <ContactCTA />
     </>
   );
 }

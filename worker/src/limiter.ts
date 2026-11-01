@@ -29,7 +29,8 @@ export class Limiter extends DurableObject {
       s.count += 1;
       s.last = now;
       await txn.put('w', s);
-      await this.ctx.storage.setAlarm(s.start + windowMs + 1000);
+      // The expiry only moves when a new window opens, so set it once per window.
+      if (s.count === 1) await this.ctx.storage.setAlarm(s.start + windowMs + 1000);
       return { ok: true, remaining: limit - s.count } as const;
     });
   }

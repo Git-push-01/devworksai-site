@@ -1,5 +1,6 @@
 import { sourceById } from './knowledge';
-import { KNOWLEDGE_BLOCK, MASTER_PROMPT, MASTER_TOOL, VERIFIER_PROMPT, VERIFIER_TOOL } from './prompt';
+import { ENUMS, LIMITS, MAX_QUESTION, type Answer, type Citation } from './contract';
+import { KNOWLEDGE_BLOCK, MASTER_PROMPT, MASTER_TOOL, TOOLS, VERIFIER_PROMPT, VERIFIER_TOOL } from './prompt';
 export { Limiter } from './limiter';
 import type { Limiter, ReserveResult } from './limiter';
 
@@ -16,7 +17,6 @@ interface Env {
 }
 
 const MAX_BODY_BYTES = 4096;
-const MAX_QUESTION = 600;
 const MAX_CONTEXT = 900;
 const WINDOW_MS = 24 * 60 * 60 * 1000;
 const MIN_GAP_MS = 8000;
@@ -106,15 +106,13 @@ async function reserve(env: Env, name: string, limit: number, gap: number): Prom
   return { stub, result: await stub.reserve(limit, WINDOW_MS, gap) };
 }
 
-interface ToolResult {
-  [k: string]: unknown;
-}
+type ToolResult = Record<string, unknown>;
 
 async function callClaude(
   env: Env,
   roleTitle: string,
   rolePrompt: string,
-  tool: { name: string; description: string; input_schema: unknown },
+  tool: { name: string },
   userContent: string,
 ): Promise<ToolResult> {
   const res = await fetch('https://api.anthropic.com/v1/messages', {
@@ -132,7 +130,7 @@ async function callClaude(
         { type: 'text', text: KNOWLEDGE_BLOCK, cache_control: { type: 'ephemeral' } },
         { type: 'text', text: `${roleTitle}\n\n${rolePrompt}` },
       ],
-      tools: [tool],
+      tools: TOOLS,
       tool_choice: { type: 'tool', name: tool.name },
       messages: [{ role: 'user', content: userContent }],
     }),
@@ -145,45 +143,46 @@ async function callClaude(
   return block.input;
 }
 
-const str = (v: unknown, max: number) => clean(v, max);
-const strList = (v: unknown, n: number, max: number) =>
-  Array.isArray(v) ? v.slice(0, n).map((x) => str(x, max)).filter(Boolean) : [];
+const strList = (v: unknown, { n, len }: { n: number; len: number }) =>
+  Array.isArray(v) ? v.slice(0, n).map((x) => clean(x, len)).filter(Boolean) : [];
+
+const oneOf = <T extends string>(v: unknown, allowed: readonly T[], fallback: T): T =>
+  allowed.includes(v as T) ? (v as T) : fallback;
 
 // Rebuilds the response from validated pieces: only known source ids survive and their
 // titles/URLs always come from our own library, never from the model.
-function sanitize(raw: ToolResult) {
-  const citations = (Array.isArray(raw.citations) ? raw.citations : [])
+function sanitize(raw: ToolResult): Answer {
+  const citations = (Array.isArray(raw.citations) ? raw.citations.slice(0, LIMITS.citations.n) : [])
     .map((c: { source_id?: string; locator?: string; support?: string }) => {
       const src = typeof c.source_id === 'string' ? sourceById(c.source_id) : undefined;
       return src
-        ? { id: src.id, title: src.title, url: src.url, locator: str(c.locator, 60), support: str(c.support, 220) }
+        ? { id: src.id, title: src.title, url: src.url, locator: clean(c.locator, LIMITS.locator), support: clean(c.support, LIMITS.support) }
         : null;
     })
-    .filter(Boolean);
+    .filter((c): c is Citation => c !== null);
 
-  const v = (raw.verification ?? {}) as { verdict?: string; issues_found?: unknown; confidence?: string };
-  let status = ['answered', 'needs_context', 'out_of_scope'].includes(raw.status as string)
-    ? (raw.status as string)
-    : 'out_of_scope';
-  let requirement = str(raw.requirement_status, 40);
+  const v = (raw.verification ?? {}) as ToolResult;
+  const verdict = oneOf(v.verdict, ENUMS.verdict, 'corrected');
+  let status = oneOf(raw.status, ENUMS.status, 'out_of_scope');
+  let requirement = oneOf(raw.requirement_status, ENUMS.requirement_status, 'not_found_in_sources');
   if (status === 'answered' && citations.length === 0) requirement = 'not_found_in_sources';
-  if (v.verdict === 'needs_context') status = 'needs_context';
+  if (verdict === 'needs_context') status = 'needs_context';
 
   return {
     status,
-    program: str(raw.program, 20),
-    clarifying_questions: strList(raw.clarifying_questions, 3, 240),
-    bottom_line: str(raw.bottom_line, 400),
+    program: oneOf(raw.program, ENUMS.program, 'unclear'),
+    clarifying_questions: strList(raw.clarifying_questions, LIMITS.clarifying_questions),
+    bottom_line: clean(raw.bottom_line, LIMITS.bottom_line),
     requirement_status: requirement,
-    explanation: str(raw.explanation, 1400),
+    explanation: clean(raw.explanation, LIMITS.explanation),
     citations,
-    suggested_inspector_response: str(raw.suggested_inspector_response, 900),
-    follow_up_actions: strList(raw.follow_up_actions, 5, 220),
-    caveats: strList(raw.caveats, 4, 260),
+    suggested_inspector_response: clean(raw.suggested_inspector_response, LIMITS.suggested_inspector_response),
+    follow_up_actions: strList(raw.follow_up_actions, LIMITS.follow_up_actions),
+    caveats: strList(raw.caveats, LIMITS.caveats),
     verification: {
-      verdict: ['pass', 'corrected', 'needs_context'].includes(v.verdict ?? '') ? v.verdict : 'corrected',
-      issues_found: strList(v.issues_found, 6, 240),
-      confidence: ['high', 'medium', 'low'].includes(v.confidence ?? '') ? v.confidence : 'low',
+      verdict,
+      issues_found: strList(v.issues_found, LIMITS.issues_found),
+      confidence: oneOf(v.confidence, ENUMS.confidence, 'low'),
     },
   };
 }
@@ -226,7 +225,7 @@ async function handleChat(req: Request, env: Env, origin: string): Promise<Respo
     const r = user.result;
     throw new HttpError(429, r.reason === 'gap' ? 'Please wait a few seconds between questions.' : 'Demo limit reached for today. Contact us for a full walkthrough.', {
       retryAfterSec: r.retryAfterSec,
-      remaining: 0,
+      ...(r.reason === 'limit' ? { remaining: 0, limit: perUser } : {}),
     });
   }
   const global = await reserve(env, 'global', perDay, 0);
@@ -245,7 +244,7 @@ async function handleChat(req: Request, env: Env, origin: string): Promise<Respo
       VERIFIER_TOOL,
       `${input}\n<draft_answer>${JSON.stringify(draft)}</draft_answer>`,
     );
-    return json({ answer: sanitize(verified), remaining: user.result.remaining }, 200, origin);
+    return json({ answer: sanitize(verified), remaining: user.result.remaining, limit: perUser }, 200, origin);
   } catch {
     await Promise.allSettled([user.stub.refund(), global.stub.refund()]);
     throw new HttpError(502, 'The assistant could not complete this request. Please try again.');

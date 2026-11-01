@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
-import { SITE } from '../constants';
+import { NAV_LINKS, SITE } from '../constants';
 import { cn } from '../lib/cn';
 import ThemeToggle from './ThemeToggle';
 import Logo from './Logo';
+import { buttonClass } from '../lib/button';
 import { Container } from './ui';
 
 export function Wordmark({ className }: { className?: string }) {
@@ -18,12 +19,6 @@ export function Wordmark({ className }: { className?: string }) {
     </span>
   );
 }
-
-const links = [
-  { to: '/web', label: 'Engineering' },
-  { to: '/pharma', label: 'Pharma' },
-  { to: '/#approach', label: 'Approach' },
-];
 
 export default function Header() {
   const { pathname } = useLocation();
@@ -43,7 +38,7 @@ export default function Header() {
         </Link>
 
         <nav aria-label="Primary" className="hidden items-center gap-9 md:flex">
-          {links.map((l) => (
+          {NAV_LINKS.map((l) => (
             <NavLink key={l.to} to={l.to} className={linkClass}>
               {l.label}
             </NavLink>
@@ -51,7 +46,7 @@ export default function Header() {
           <ThemeToggle />
           <Link
             to={{ pathname, hash: '#contact' }}
-            className="border border-ink px-5 py-2.5 text-[0.9375rem] font-medium transition-colors hover:bg-ink hover:text-paper"
+            className={buttonClass('outline', 'sm')}
           >
             Contact
           </Link>
@@ -74,7 +69,7 @@ export default function Header() {
       {open && (
         <nav aria-label="Mobile" className="border-t border-rule bg-paper md:hidden">
           <Container className="flex flex-col py-4">
-            {links.map((l) => (
+            {NAV_LINKS.map((l) => (
               <Link key={l.to} to={l.to} onClick={close} className="display border-b border-rule py-4 text-3xl">
                 {l.label}
               </Link>

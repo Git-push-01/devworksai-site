@@ -1,30 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { MAX_QUESTION, type Answer, type ENUMS } from '../../worker/src/contract';
+import { buttonClass } from '../lib/button';
+import '../chat.css';
 
 const API_URL = import.meta.env.VITE_CHAT_API_URL as string | undefined;
 const TURNSTILE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
-const MAX_QUESTION = 600;
-
-interface Citation {
-  id: string;
-  title: string;
-  url: string;
-  locator: string;
-  support: string;
-}
-
-interface Answer {
-  status: 'answered' | 'needs_context' | 'out_of_scope';
-  program: string;
-  clarifying_questions: string[];
-  bottom_line: string;
-  requirement_status: string;
-  explanation: string;
-  citations: Citation[];
-  suggested_inspector_response: string;
-  follow_up_actions: string[];
-  caveats: string[];
-  verification: { verdict: string; issues_found: string[]; confidence: string };
-}
 
 interface Message {
   id: number;
@@ -36,6 +16,7 @@ interface Message {
 interface TurnstileApi {
   render: (el: HTMLElement, opts: Record<string, unknown>) => string;
   reset: (id?: string) => void;
+  remove: (id: string) => void;
 }
 
 declare global {
@@ -44,10 +25,11 @@ declare global {
   }
 }
 
-const STATUS_LABEL: Record<string, { text: string; tone: string }> = {
+// Keyed by the worker's enum, so a new requirement_status is a compile error here.
+const STATUS_LABEL: Record<(typeof ENUMS.requirement_status)[number], { text: string; tone: string }> = {
   required: { text: 'Required by regulation', tone: 'warn' },
   expected_by_guidance: { text: 'Expected by guidance', tone: 'info' },
-  not_required: { text: 'Not required per sources', tone: 'ok' },
+  not_required: { text: 'Not required per sources', tone: 'ok' }, // .chat-tag's default colour
   not_found_in_sources: { text: 'Not found in sources', tone: 'neutral' },
   depends: { text: 'Depends on facts', tone: 'neutral' },
 };
@@ -66,6 +48,25 @@ const SUGGESTIONS = [
   'In a clinical trial, when is a 7-day report required instead of 15 days?',
 ];
 
+let turnstileScript: Promise<void> | null = null;
+
+// Loads the Turnstile script once per page, however many times the widget mounts.
+function loadTurnstile(): Promise<void> {
+  if (window.turnstile) return Promise.resolve();
+  turnstileScript ??= new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => {
+      turnstileScript = null;
+      reject(new Error('turnstile failed to load'));
+    };
+    document.head.appendChild(s);
+  });
+  return turnstileScript;
+}
+
 function useTurnstile(container: React.RefObject<HTMLDivElement | null>) {
   const [token, setToken] = useState('');
   const widgetId = useRef<string>('');
@@ -74,27 +75,21 @@ function useTurnstile(container: React.RefObject<HTMLDivElement | null>) {
     if (!TURNSTILE_KEY) return;
     let cancelled = false;
 
-    const mount = () => {
-      if (cancelled || !container.current || !window.turnstile || widgetId.current) return;
-      widgetId.current = window.turnstile.render(container.current, {
-        sitekey: TURNSTILE_KEY,
-        callback: (t: string) => setToken(t),
-        'expired-callback': () => setToken(''),
-        'error-callback': () => setToken(''),
-      });
-    };
-
-    if (window.turnstile) {
-      mount();
-    } else {
-      const s = document.createElement('script');
-      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-      s.async = true;
-      s.onload = mount;
-      document.head.appendChild(s);
-    }
+    loadTurnstile()
+      .then(() => {
+        if (cancelled || !container.current || !window.turnstile || widgetId.current) return;
+        widgetId.current = window.turnstile.render(container.current, {
+          sitekey: TURNSTILE_KEY,
+          callback: (t: string) => setToken(t),
+          'expired-callback': () => setToken(''),
+          'error-callback': () => setToken(''),
+        });
+      })
+      .catch(() => setToken(''));
     return () => {
       cancelled = true;
+      if (widgetId.current) window.turnstile?.remove(widgetId.current);
+      widgetId.current = '';
     };
   }, [container]);
 
@@ -106,8 +101,18 @@ function useTurnstile(container: React.RefObject<HTMLDivElement | null>) {
   return { token, reset };
 }
 
-function AnswerCard({ a }: { a: Answer }) {
+const PROGRAM_LABEL: Record<Answer['program'], string> = {
+  postmarketing: 'postmarketing',
+  clinical_trial: 'clinical trial',
+  both: 'both',
+  unclear: 'unclear',
+};
+
+// Answers never change once they arrive, so typing in the box doesn't re-render the log.
+const AnswerCard = memo(function AnswerCard({ a }: { a: Answer }) {
   const [copied, setCopied] = useState(false);
+  const copiedTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
   const status = STATUS_LABEL[a.requirement_status];
 
   if (a.status === 'out_of_scope') {
@@ -135,13 +140,13 @@ function AnswerCard({ a }: { a: Answer }) {
     <div className="chat-card">
       <div className="chat-row">
         {status && <span className={`chat-tag chat-tag-${status.tone}`}>{status.text}</span>}
-        <span className="chat-tag chat-tag-neutral">{a.program.replace('_', ' ')}</span>
-        <span className="chat-tag chat-tag-ok" title={a.verification.issues_found.join(' • ')}>
+        <span className="chat-tag chat-tag-neutral">{PROGRAM_LABEL[a.program]}</span>
+        <span className="chat-tag" title={a.verification.issues_found.join(' • ')}>
           Verified{a.verification.verdict === 'corrected' ? ' (corrected)' : ''} · {a.verification.confidence} confidence
         </span>
       </div>
 
-      <p className="chat-bottom">{a.bottom_line}</p>
+      <p className="chat-bottom display">{a.bottom_line}</p>
       <p>{a.explanation}</p>
 
       {a.suggested_inspector_response && (
@@ -153,7 +158,8 @@ function AnswerCard({ a }: { a: Answer }) {
               onClick={() => {
                 void navigator.clipboard.writeText(a.suggested_inspector_response).then(() => {
                   setCopied(true);
-                  window.setTimeout(() => setCopied(false), 1500);
+                  window.clearTimeout(copiedTimer.current);
+                  copiedTimer.current = window.setTimeout(() => setCopied(false), 1500);
                 });
               }}
             >
@@ -201,22 +207,21 @@ function AnswerCard({ a }: { a: Answer }) {
       )}
     </div>
   );
-}
+});
 
 export default function PharmaChat() {
   const [messages, setMessages] = useState<Message[]>([GREETING]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
-  const [remaining, setRemaining] = useState<number | null>(null);
-  const [blocked, setBlocked] = useState(false);
-  const [awaitingContext, setAwaitingContext] = useState(false);
-  const pending = useRef<{ question: string; asked: string[] } | null>(null);
+  const [quota, setQuota] = useState<{ remaining: number; limit?: number } | null>(null);
+  const [pending, setPending] = useState<{ question: string; asked: string[] } | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const captchaRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(1);
   const { token, reset } = useTurnstile(captchaRef);
 
   const configured = Boolean(API_URL && TURNSTILE_KEY);
+  const blocked = quota?.remaining === 0;
 
   useEffect(() => {
     const log = logRef.current;
@@ -229,7 +234,7 @@ export default function PharmaChat() {
     const text = raw.trim();
     if (!text || busy || blocked || !configured || !token) return;
 
-    const prior = pending.current;
+    const prior = pending;
     const question = prior ? prior.question : text;
     const context = prior ? `Clarifying questions asked: ${prior.asked.join(' | ')}\nUser's answers: ${text}` : '';
 
@@ -242,17 +247,16 @@ export default function PharmaChat() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question, context, turnstileToken: token }),
       });
-      const data = (await res.json()) as { answer?: Answer; remaining?: number; error?: string };
+      const data = (await res.json()) as { answer?: Answer; remaining?: number; limit?: number; error?: string };
       if (!res.ok || !data.answer) {
         push({ from: 'bot', text: data.error ?? 'Something went wrong. Please try again.' });
-        if (res.status === 429 && data.remaining === 0) setBlocked(true);
+        if (data.remaining === 0) setQuota({ remaining: 0, limit: data.limit });
         return;
       }
-      setRemaining(data.remaining ?? null);
-      if (data.remaining === 0) setBlocked(true);
-      const needs = data.answer.status === 'needs_context';
-      pending.current = needs ? { question, asked: data.answer.clarifying_questions } : null;
-      setAwaitingContext(needs);
+      if (data.remaining !== undefined) setQuota({ remaining: data.remaining, limit: data.limit });
+      setPending(
+        data.answer.status === 'needs_context' ? { question, asked: data.answer.clarifying_questions } : null,
+      );
       push({ from: 'bot', answer: data.answer });
     } catch {
       push({ from: 'bot', text: 'Network error. Please try again.' });
@@ -264,7 +268,7 @@ export default function PharmaChat() {
 
   return (
     <div className="chat" aria-label="Inspection readiness assistant demo">
-      <div className="chat-head">
+      <div className="chat-head label">
         <span className="chat-dot" /> Inspection readiness assistant <span className="chat-demo">DEMO</span>
       </div>
 
@@ -312,7 +316,7 @@ export default function PharmaChat() {
             placeholder={
               blocked
                 ? 'Demo limit reached'
-                : awaitingContext
+                : pending
                   ? 'Add the requested details…'
                   : 'e.g. The inspector asks why we do not…'
             }
@@ -320,7 +324,10 @@ export default function PharmaChat() {
             rows={2}
             aria-label="Message"
           />
-          <button type="submit" className="border border-ink bg-ink px-6 py-2.5 text-[0.9375rem] font-medium text-paper transition-colors hover:border-accent hover:bg-accent hover:text-accent-ink disabled:cursor-not-allowed disabled:opacity-50" disabled={busy || blocked || !token || !input.trim()}>
+          <button
+            type="submit"
+            className={buttonClass('solid', 'sm', 'disabled:cursor-not-allowed disabled:opacity-50')}
+            disabled={busy || blocked || !token || !input.trim()}>
             Send
           </button>
         </form>
@@ -330,7 +337,11 @@ export default function PharmaChat() {
 
       <div className="chat-meta">
         <div ref={captchaRef} />
-        {remaining !== null && <span>{remaining} of 5 demo questions left today</span>}
+        {quota && (
+          <span>
+            {quota.limit ? `${quota.remaining} of ${quota.limit}` : quota.remaining} demo questions left today
+          </span>
+        )}
       </div>
 
       <p className="chat-disclaimer">

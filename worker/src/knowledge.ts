@@ -2,7 +2,7 @@
 // Excerpts were read from the primary documents (eCFR, fda.gov, database.ich.org).
 // The model may cite ONLY the ids defined here; URLs are attached server-side.
 
-export interface Source {
+interface Source {
   id: string;
   title: string;
   url: string;
@@ -10,7 +10,7 @@ export interface Source {
   excerpt: string;
 }
 
-export const SOURCES: Source[] = [
+const SOURCES: Source[] = [
   {
     id: 'CFR-314.80',
     title: '21 CFR 314.80 – Postmarketing reporting of adverse drug experiences (NDA/ANDA holders)',
@@ -134,7 +134,7 @@ New in R1 vs 2003 E2D: clarifies new sources including digital platforms (social
 // local rules here (or load them per tenant from private storage). Ids must start with
 // "CLIENT-". The model treats them as internal procedures, never as regulations, and compares
 // practice against both layers. Deploy each client as its own isolated Worker + secrets.
-export const CLIENT_SOURCES: Source[] = [];
+const CLIENT_SOURCES: Source[] = [];
 
 const ALL_SOURCES: Source[] = [...SOURCES, ...CLIENT_SOURCES];
 

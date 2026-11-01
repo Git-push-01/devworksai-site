@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router-dom';
 import Header from './Header';
 import Footer from './Footer';
+import ContactCTA from './ContactCTA';
 
 export default function Layout() {
   return (
@@ -14,6 +15,7 @@ export default function Layout() {
       <Header />
       <main id="main">
         <Outlet />
+        <ContactCTA />
       </main>
       <Footer />
     </>

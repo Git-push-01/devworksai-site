@@ -1,8 +1,5 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/schibsted-grotesk';
-@import '@fontsource-variable/hanken-grotesk';
-@import '@fontsource-variable/jetbrains-mono';
-@import './chat.css';
+@import './fonts.css';
 
 /* Light-first palette: airy off-white, sage tint, deep forest ink, one green accent. */
 :root {
@@ -13,6 +10,9 @@
   --rule: #dce2d9;
   --accent: #1e6b46;
   --accent-ink: #ffffff;
+  --ok: #2f6b3f;
+  --warn: #8a6410;
+  --info: #2d5c8a;
 
   /* Logo palette (skyline stays neutral; only the tree is green). */
   --logo-sky: #f0eee9;
@@ -33,6 +33,9 @@
   --rule: #25322b;
   --accent: #5cc68e;
   --accent-ink: #0d1411;
+  --ok: #7fcf95;
+  --warn: #e3bf6a;
+  --info: #86b6e6;
 
   --logo-sky: #171717;
   --logo-line: #ece9e3;
@@ -52,6 +55,9 @@
   --color-rule: var(--rule);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-info: var(--info);
 
   --font-display: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -112,6 +118,23 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--ink-2);
+  }
+
+  /* One cell of a bordered row: stacked on mobile, divided columns from md up. */
+  .col-cell {
+    border-bottom: 1px solid var(--rule);
+    @media (width >= 48rem) {
+      border-bottom: 0;
+      border-right: 1px solid var(--rule);
+      padding-inline: 2rem;
+      &:first-child {
+        padding-left: 0;
+      }
+      &:last-child {
+        border-right: 0;
+        padding-right: 0;
+      }
+    }
   }
 
   .reveal {

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { SITE } from '../constants';
+import { NAV_LINKS, SITE } from '../constants';
 import { Wordmark } from './Header';
 import { Container } from './ui';
 
@@ -17,15 +17,11 @@ export default function Footer() {
 
         <div className={`${col} md:col-span-2`}>
           <p className="label mb-1">Practice</p>
-          <Link to="/web" className={link}>
-            Engineering
-          </Link>
-          <Link to="/pharma" className={link}>
-            Pharma
-          </Link>
-          <Link to="/#approach" className={link}>
-            Approach
-          </Link>
+          {NAV_LINKS.map((l) => (
+            <Link key={l.to} to={l.to} className={link}>
+              {l.label}
+            </Link>
+          ))}
         </div>
 
         <div className={`${col} md:col-span-2`}>

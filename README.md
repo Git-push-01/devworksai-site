@@ -45,13 +45,17 @@ src/
 │   ├── ThemeToggle.tsx   # Light/dark switch
 │   ├── ContactCTA.tsx    # Shared contact block
 │   ├── PharmaChat.tsx    # Inspection readiness demo (styles in chat.css)
-│   └── ui.tsx            # Container, Reveal, SectionHead, ButtonLink, TextLink
-├── lib/cn.ts             # Class name helper
+│   └── ui.tsx            # Container, Reveal, PageHero, SectionHead, IndexLabel, TagList, ButtonLink, TextLink
+├── lib/
+│   ├── cn.ts             # Class name helper
+│   ├── button.ts         # Shared button classes (links and <button>s)
+│   └── pad2.ts           # 0 -> "01" list numbering
 ├── pages/
 │   ├── Home.tsx          # Homepage: practice areas, approach
 │   ├── WebSite.tsx       # Engineering & web page
 │   └── Pharma.tsx        # AI for Pharma page
 ├── constants.ts          # Shared site config
+├── fonts.css             # Latin-only @font-face rules for the three variable fonts
 ├── index.css             # Tailwind import, tokens, base styles
 ├── chat.css              # Chat demo styles
 ├── main.tsx              # Entry point
@@ -180,9 +184,9 @@ dig devworksai.io MX +short
 
 - The `public/CNAME` file is included in every build — GitHub Pages needs it to serve the custom domain.
 - The `public/404.html` handles SPA routing — GitHub Pages returns it for unknown paths, and the script redirects back to the React router.
-- All contact is via `mailto:` links — no backend or form service required.
+- Contact is via `mailto:` links. The only backend is the pharma chat demo proxy in `worker/` (see `worker/README.md`).
 - Social links (LinkedIn, GitHub) live in `src/constants.ts`. LinkedIn points to the company page; the GitHub URL is still a placeholder — update when ready.
-- Routes: `/` is a chooser, `/web` is the web development site, `/pharma` is the AI for Pharma page.
+- Routes: `/` is the homepage, `/web` is the web development site, `/pharma` is the AI for Pharma page.
 
 ## License
 

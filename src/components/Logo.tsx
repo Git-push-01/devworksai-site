@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { SITE } from '../constants';
 import { cn } from '../lib/cn';
 
 /** Brand mark: maple-leaf tree in front of an NYC skyline outline. Colors follow the active theme. */
@@ -9,7 +10,7 @@ export default function Logo({ className }: { className?: string }) {
     <svg
       viewBox="0 0 100 100"
       role="img"
-      aria-label="DevWorks AI"
+      aria-label={SITE.name}
       className={cn('shrink-0', className)}
     >
       <defs>

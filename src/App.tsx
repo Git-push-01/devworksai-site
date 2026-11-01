@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Layout from './components/Layout';
 import Home from './pages/Home';
 import WebSite from './pages/WebSite';
-import Pharma from './pages/Pharma';
+
+const Pharma = lazy(() => import('./pages/Pharma'));
 
 // Scrolls to the #hash target after navigation, or to the top on a new route.
 function ScrollManager() {
@@ -28,7 +29,14 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/web" element={<WebSite />} />
-          <Route path="/pharma" element={<Pharma />} />
+          <Route
+            path="/pharma"
+            element={
+              <Suspense fallback={null}>
+                <Pharma />
+              </Suspense>
+            }
+          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

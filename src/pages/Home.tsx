@@ -1,19 +1,17 @@
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import ContactCTA from '../components/ContactCTA';
-import { ButtonLink, Container, Reveal, SectionHead } from '../components/ui';
+import { Container, TagList, IndexLabel, PageHero, Reveal, SectionHead } from '../components/ui';
+import { pad2 } from '../lib/pad2';
 
 const practices = [
   {
     to: '/web',
-    index: '01',
     title: 'Engineering & web',
     desc: 'Fast, modern websites and storefronts, built and integrated with the tools your team already uses.',
     tags: ['AI workflows', 'Systems integration', 'React'],
   },
   {
     to: '/pharma',
-    index: '02',
     title: 'AI for pharma',
     desc: 'AI workflows for regulated teams, starting with pharmacovigilance and drug safety operations.',
     tags: ['Pharmacovigilance', 'Human review', 'Audit trail'],
@@ -49,39 +47,20 @@ export default function Home() {
   return (
     <>
       <section className="border-b border-rule">
-        <Container className="pb-16 pt-20 md:pb-24 md:pt-32">
-          <Reveal>
-            <p className="label">AI-first software engineering</p>
-            <h1 className="display mt-8 max-w-5xl text-[3.5rem] sm:text-[5rem] md:text-[8rem]">
-              Practical AI, <em>engineered to ship.</em>
-            </h1>
-          </Reveal>
-          <Reveal delay={120} className="mt-10 grid gap-10 md:grid-cols-12">
-            <p className="max-w-xl text-xl leading-relaxed text-ink-2 md:col-span-6">
-              DevWorks AI helps teams implement practical AI workflows, automation systems, and
-              engineering infrastructure, grounded in real implementation, not hype.
-            </p>
-            <div className="flex flex-wrap items-start gap-4 md:col-span-6 md:justify-end">
-              <ButtonLink to="/#contact">Start a conversation</ButtonLink>
-              <ButtonLink to="/#practice" variant="outline">
-                Explore the practice
-              </ButtonLink>
-            </div>
-          </Reveal>
-        </Container>
+        <PageHero
+          label="AI-first software engineering"
+          title={<>Practical AI, <em>engineered to ship.</em></>}
+          titleClassName="text-[3.5rem] sm:text-[5rem] md:text-[8rem]"
+          lead="DevWorks AI helps teams implement practical AI workflows, automation systems, and engineering infrastructure, grounded in real implementation, not hype."
+          primary={{ to: '/#contact', label: 'Start a conversation' }}
+          secondary={{ to: '/#practice', label: 'Explore the practice' }}
+        />
 
         <Container>
           <ul className="grid border-t border-rule md:grid-cols-3">
             {phases.map((p, i) => (
-              <li
-                key={p.label}
-                className="border-b border-rule py-7 md:border-b-0 md:border-r md:px-8 md:first:pl-0 md:last:border-r-0"
-              >
-                <p className="label">
-                  <span className="text-accent">0{i + 1}</span>
-                  <span className="mx-2 text-rule">/</span>
-                  {p.label}
-                </p>
+              <li key={p.label} className="col-cell py-7">
+                <IndexLabel index={pad2(i)}>{p.label}</IndexLabel>
                 <p className="mt-3 text-ink-2">{p.text}</p>
               </li>
             ))}
@@ -97,25 +76,19 @@ export default function Home() {
           </SectionHead>
 
           <div className="border-t border-ink">
-            {practices.map((p) => (
+            {practices.map((p, i) => (
               <Reveal key={p.to}>
                 <Link
                   to={p.to}
                   className="group grid gap-6 border-b border-rule py-10 transition-colors hover:bg-paper-2 md:grid-cols-12 md:gap-10 md:px-6 md:py-14"
                 >
-                  <span className="font-mono text-sm text-accent md:col-span-1">{p.index}</span>
+                  <span className="font-mono text-sm text-accent md:col-span-1">{pad2(i)}</span>
                   <div className="md:col-span-6">
                     <h3 className="display text-[2.5rem] md:text-[4rem]">{p.title}</h3>
                   </div>
                   <div className="md:col-span-4">
                     <p className="text-ink-2">{p.desc}</p>
-                    <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-1">
-                      {p.tags.map((t) => (
-                        <li key={t} className="label">
-                          {t}
-                        </li>
-                      ))}
-                    </ul>
+                    <TagList tags={p.tags} />
                   </div>
                   <ArrowUpRight
                     aria-hidden
@@ -144,7 +117,7 @@ export default function Home() {
                 delay={(i % 2) * 80}
                 className="grid gap-3 border-b border-rule py-8 md:grid-cols-[3rem_1fr] md:odd:pr-12 md:even:pl-12"
               >
-                <span className="font-mono text-sm text-accent">0{i + 1}</span>
+                <span className="font-mono text-sm text-accent">{pad2(i)}</span>
                 <div>
                   <h3 className="display text-3xl">{p.title}</h3>
                   <p className="mt-3 text-ink-2">{p.text}</p>
@@ -155,7 +128,6 @@ export default function Home() {
         </Container>
       </section>
 
-      <ContactCTA />
     </>
   );
 }
