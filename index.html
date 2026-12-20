@@ -4,26 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- SEO -->
-    <title>DevWorks AI — AI-First Software Engineering &amp; Systems Integration</title>
-    <meta name="description" content="DevWorks AI builds practical AI workflows, automation systems, and integrations that help engineering teams ship faster. Boutique consultancy for AI-first development, systems integration, and engineering enablement." />
-    <link rel="canonical" href="https://devworksai.io/" />
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://devworksai.io/" />
-    <meta property="og:title" content="DevWorks AI — AI-First Software Engineering & Systems Integration" />
-    <meta property="og:description" content="Practical AI workflows, automation systems, and integrations for engineering teams that ship." />
-    <meta property="og:site_name" content="DevWorks AI" />
-    <meta property="og:image" content="https://devworksai.io/og-image.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="DevWorks AI — AI-First Software Engineering & Systems Integration" />
-    <meta name="twitter:description" content="Practical AI workflows, automation systems, and integrations for engineering teams that ship." />
-    <meta name="twitter:image" content="https://devworksai.io/og-image.png" />
+    <!-- Route-specific metadata is inserted during prerendering. -->
+    <!-- route-metadata -->
 
     <meta name="theme-color" content="#fbfbf8" />
 
@@ -36,21 +18,6 @@
       try {
         if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
       } catch (e) {}
-    </script>
-    <!-- SPA redirect for GitHub Pages (handles deep-link routing) -->
-    <script>
-      (function (l) {
-        if (l.search[1] === '/') {
-          var decoded = l.search
-            .slice(1)
-            .split('&')
-            .map(function (s) { return s.replace(/~and~/g, '&'); })
-            .join('?');
-          window.history.replaceState(null, null,
-            l.pathname.slice(0, -1) + decoded + l.hash
-          );
-        }
-      }(window.location));
     </script>
   </head>
   <body>

@@ -1,0 +1,30 @@
+# DevWorks AI
+
+> DevWorks AI is a boutique consultancy for practical AI-first engineering, systems integration, and AI workflows for pharmacovigilance.
+
+## What we do
+
+- Design and implement AI-assisted engineering workflows and team playbooks.
+- Integrate APIs, CMS platforms, analytics layers, and legacy systems.
+- Build modern web applications and automation systems.
+- Explore human-reviewed AI workflows for pharmacovigilance and drug-safety operations.
+
+## Working principles
+
+- Practical implementation over speculative promises.
+- Human review and clear ownership for AI-assisted work.
+- Human review is essential for pharmacovigilance; mock examples are not regulatory guidance.
+
+## Pages
+
+- [Home](https://devworksai.io/): Overview of the consultancy and its approach.
+- [Engineering & web](https://devworksai.io/web): AI workflow design, systems integration, automation, and web development.
+- [AI for pharma](https://devworksai.io/pharma): Pharmacovigilance workflows, a fixed-response inspection-readiness mock, and a fictional social-monitoring dashboard.
+
+## Demo limitations
+
+Both demos use mock data, make no chat or social API calls, and do not save user input. Do not enter patient data, personal data, or confidential information. The site does not publish an unauthenticated agent API.
+
+## Contact
+
+- Email: hello@devworksai.io

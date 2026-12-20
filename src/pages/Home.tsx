@@ -2,6 +2,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Container, TagList, IndexLabel, PageHero, Reveal, SectionHead } from '../components/ui';
 import { pad2 } from '../lib/pad2';
+import { PageMetadata } from '../seo';
 
 const practices = [
   {
@@ -46,6 +47,7 @@ const principles = [
 export default function Home() {
   return (
     <>
+      <PageMetadata page="home" />
       <section className="border-b border-rule">
         <PageHero
           label="AI-first software engineering"

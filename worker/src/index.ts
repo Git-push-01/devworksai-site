@@ -216,8 +216,8 @@ async function handleChat(req: Request, env: Env, origin: string): Promise<Respo
   // Cheapest checks first: bot challenge, then quotas, then the paid model calls.
   await verifyTurnstile(token, ip, env, origin);
 
-  const perUser = Number(env.PER_USER_LIMIT) || 5;
-  const perDay = Number(env.GLOBAL_DAILY_LIMIT) || 100;
+  const perUser = Number(env.PER_USER_LIMIT) || 1;
+  const perDay = Number(env.GLOBAL_DAILY_LIMIT) || 20;
   const userHash = await sha256Hex(`${env.HASH_SALT}:${clientKeyMaterial(ip)}`);
 
   const user = await reserve(env, `u:${userHash}`, perUser, MIN_GAP_MS);

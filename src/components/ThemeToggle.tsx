@@ -5,23 +5,30 @@ type Theme = 'light' | 'dark';
 
 // <html data-theme> (set before first paint by index.html) is the single source of truth,
 // so every toggle on the page stays in sync.
-const root = document.documentElement;
+const getRoot = () => (typeof document === 'undefined' ? null : document.documentElement);
 
 function subscribe(onChange: () => void) {
+  const root = getRoot();
+  if (!root) return () => {};
   const observer = new MutationObserver(onChange);
   observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   return () => observer.disconnect();
 }
 
-const getTheme = (): Theme => (root.dataset.theme === 'dark' ? 'dark' : 'light');
+const getTheme = (): Theme => (getRoot()?.dataset.theme === 'dark' ? 'dark' : 'light');
+const getServerTheme = (): Theme => 'light';
 
 function syncThemeColor() {
+  const root = getRoot();
+  if (!root) return;
   const paper = getComputedStyle(root).getPropertyValue('--paper').trim();
   if (paper) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', paper);
 }
-syncThemeColor(); // a saved dark theme was applied before paint; match the browser chrome to it
+syncThemeColor();
 
 function setTheme(theme: Theme) {
+  const root = getRoot();
+  if (!root) return;
   root.dataset.theme = theme;
   syncThemeColor();
   try {
@@ -32,7 +39,7 @@ function setTheme(theme: Theme) {
 }
 
 export default function ThemeToggle() {
-  const theme = useSyncExternalStore(subscribe, getTheme);
+  const theme = useSyncExternalStore(subscribe, getTheme, getServerTheme);
   const next: Theme = theme === 'dark' ? 'light' : 'dark';
 
   return (

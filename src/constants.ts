@@ -5,7 +5,7 @@ export const SITE = {
   tagline: 'AI-First Software Engineering & Consulting',
   social: {
     linkedin: 'https://www.linkedin.com/company/146666096/',
-    github: 'https://github.com/devworksai',
+    github: 'https://github.com/Git-push-01',
   },
 } as const;
 

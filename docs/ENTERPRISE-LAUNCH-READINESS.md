@@ -7,6 +7,8 @@ Legend: **P0** launch blocker, **P1** fix within 30 days, **P2** continuous impr
 
 Related: [HUMAN-TODO.md](./HUMAN-TODO.md) (what only you can do), [PRODUCTION-SEO-CHECKLIST.md](./PRODUCTION-SEO-CHECKLIST.md) (SEO build prompt).
 
+Status note (2026-12-20): the editorial redesign is merged at `246179f`, and its GitHub Pages workflow completed successfully. The current environment could not resolve the public domain, so production HTTP/DNS, certificate, and redirect checks remain unverified. Historical dates, DNS observations, and advisory counts below must be rechecked before sign-off.
+
 ---
 
 ## 0. Crawl-control files: do you need `robots.txt`, `sitemap.xml`, and friends?
@@ -58,7 +60,7 @@ Sitemap: https://devworksai.io/sitemap.xml
 
 - [ ] **P0** `devworksai.io` auto-renew on, registrar lock on, 2FA on the registrar, contact email is monitored
 - [ ] **P0** Apex is canonical; `www` 301s to apex; `http` 301s to `https` (all three verified live today)
-- [ ] **P0** GitHub Pages "Enforce HTTPS" on, certificate valid with at least 30 days left (current cert expires 2026-12-28; confirm auto-renewal)
+- [ ] **P0** GitHub Pages "Enforce HTTPS" on, certificate valid with at least 30 days left (recheck live certificate; the 2026-10-17 snapshot reported 2026-12-28 expiry)
 - [ ] **P1 [H]** CAA record limiting certificate issuance (none exists today)
 - [ ] **P1 [H]** DNSSEC enabled if the registrar supports it
 - [ ] **P1** HSTS with `max-age` of at least 1 year; submit to the preload list only after confirming every subdomain is HTTPS (needs a proxy that can set headers)
@@ -86,7 +88,7 @@ Sitemap: https://devworksai.io/sitemap.xml
 
 ## 5. Security
 
-- [ ] **P0** Dependency audit clean for high/critical (today: 6 high in production dependencies; run `npm audit fix` and retest)
+- [ ] **P0** Dependency audit clean for high/critical (the implementation branch resolved the pre-fix findings; fresh site and Worker audits report zero vulnerabilities. Recheck after merge)
 - [ ] **P0** No secrets in git history (run gitleaks/trufflehog over full history once)
 - [ ] **P0** Worker abuse controls verified live: origin check, Turnstile, per-user and global quotas, body limits, kill switch `CHAT_ENABLED=false`
 - [ ] **P0 [H]** Anthropic monthly spend limit and alerts set; dedicated key; documented rotation
@@ -187,7 +189,7 @@ Sitemap: https://devworksai.io/sitemap.xml
 
 ## 14. Documentation
 
-- [ ] **P0** README accurate (it still says the GitHub URL is a placeholder, and the deploy steps do not mention the build variables)
+- [ ] **P0** README accurate (implementation branch now documents the GitHub profile, public build variables, static prerendering, and CI checks; review after merge)
 - [ ] **P1** Architecture overview (site, worker, Durable Object, third parties) and data-flow diagram showing exactly what leaves the browser
 - [ ] **P1** Environment and secrets matrix: name, where stored, who can rotate, rotation interval
 - [ ] **P1** Contribution and release guide
@@ -245,4 +247,4 @@ After (first 72 hours):
 | Accessibility | | | | [ ] |
 | Final go / no-go | | | | [ ] |
 
-Honest status today (2026-10-17): the redesign is unmerged, `/pharma` is a live 404, the chat has no reachable backend and no build variables, there are no legal pages, route metadata is shared, content is not prerendered, and 6 high-severity dependency advisories are open. That is a **NO-GO** until the P0 items above are done.
+Honest status (2026-12-20): the redesign is merged at `246179f`; its Pages workflow succeeded, but public HTTP/DNS could not be verified from the current environment. The `feature/tweaks-minor` branch now includes route prerendering, route-specific metadata, a generated 404, and CI hardening; these changes still need review and deployment. Privacy/terms pages are absent, and the Worker has no public route configured. Production chat variables and human-managed account/legal/regulatory checks remain outstanding. This is still a **NO-GO** until the P0 items above are evidenced and signed off.

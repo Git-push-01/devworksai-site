@@ -8,15 +8,15 @@ Cloudflare Worker that sits between the website chat and the Anthropic API. The 
 2. Body limits (4 KB, 600-char question), JSON only, POST only.
 3. Cloudflare Turnstile token verified server-side (blocks bots, token is single use, hostname checked).
 4. Quotas reserved atomically in a Durable Object **before** any paid call:
-   - 5 questions per client per 24 h (`PER_USER_LIMIT`), keyed by a salted SHA-256 of the IP (IPv6 by /64; raw IPs are never stored) and an 8 s minimum gap between questions.
-   - Global ceiling of 100 questions/day (`GLOBAL_DAILY_LIMIT`) across everyone.
-   - Slots are refunded if the model call fails.
+   - By default, one question per client in a fixed 24-hour window (`PER_USER_LIMIT`), keyed by a salted SHA-256 of the IP (IPv6 by /64; raw IPs are never stored) and an 8 s minimum gap between questions. People sharing an IP also share this limit.
+   - A default global ceiling of 20 questions in a fixed 24-hour window (`GLOBAL_DAILY_LIMIT`) across everyone. Each window begins with the first reservation after the previous window expires.
+   - Slots are refunded if a model call fails, even though a preceding call may have incurred charges.
 5. Pass 1 (master prompt) drafts an answer or asks for more context; pass 2 (verification prompt) re-checks every claim and citation against the source library and corrects it. Both use forced tool-calls, so output is schema-validated JSON.
 6. Response is rebuilt server-side: citations survive only if the id is in the library, and titles/URLs come from the library, never from the model.
 
 ## Cost ceiling
 
-Per question ≈ 2 model calls with the source library prompt-cached. Rough worst case at 100 questions/day is a few dollars per day. Set `GLOBAL_DAILY_LIMIT` lower to tighten it, or `CHAT_ENABLED="false"` to switch the demo off instantly.
+Each question makes up to two model calls, each capped at 1,800 output tokens; user questions are limited to 600 characters and additional context to 900. These quotas are not a hard spend cap because failed attempts are refunded and may still incur charges. Set a separate provider-side spending limit and alerts, and use `CHAT_ENABLED="false"` to switch the demo off.
 
 ## One-time setup
 

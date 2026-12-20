@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { Container, TagList, IndexLabel, PageHero, Reveal, SectionHead, TextLink } from '../components/ui';
 import { pad2 } from '../lib/pad2';
+import { PageMetadata } from '../seo';
 
 const services = [
   {
@@ -88,6 +89,7 @@ const about = [
 export default function WebSite() {
   return (
     <>
+      <PageMetadata page="web" />
       <section className="border-b border-rule">
         <PageHero
           className="pb-20 md:pb-28"
