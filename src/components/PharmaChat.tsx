@@ -131,7 +131,9 @@ const AnswerCard = memo(function AnswerCard({ a }: { a: Answer }) {
             <li key={q}>{q}</li>
           ))}
         </ul>
-        <p className="chat-soc">Reply below with the details (this uses another demo question).</p>
+        <p className="chat-soc">
+          If your demo quota allows, reply with the details. Otherwise, try again after the quota resets.
+        </p>
       </div>
     );
   }

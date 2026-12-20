@@ -53,19 +53,24 @@ src/
 ├── pages/
 │   ├── Home.tsx          # Homepage: practice areas, approach
 │   ├── WebSite.tsx       # Engineering & web page
-│   └── Pharma.tsx        # AI for Pharma page
+│   ├── Pharma.tsx        # AI for Pharma page
+│   └── NotFound.tsx      # Helpful 404 page
 ├── constants.ts          # Shared site config
+├── seo.ts                # Shared route metadata and structured data
 ├── fonts.css             # Latin-only @font-face rules for the three variable fonts
 ├── index.css             # Tailwind import, tokens, base styles
 ├── chat.css              # Chat demo styles
 ├── main.tsx              # Entry point
 └── App.tsx               # Router config
+scripts/
+└── prerender.mjs         # Build static HTML for each public route
 public/
 ├── CNAME                 # Custom domain for GitHub Pages
-├── 404.html              # SPA redirect for GitHub Pages
-├── favicon.svg           # Tree-only mark
+├── 404.html              # Helpful fallback, replaced with prerendered 404 at build
+├── favicon.svg           # Static version of the tree-and-skyline brand mark
 ├── apple-touch-icon.png
 ├── og-image.png          # Social share image
+├── llms.txt              # Public site summary for AI crawlers
 ├── robots.txt
 └── sitemap.xml
 ```
@@ -82,9 +87,10 @@ The repo includes `.github/workflows/deploy.yml`. On every push to `main`, it:
 
 **Setup steps:**
 
-1. Push this repo to GitHub (e.g., `devworksai/devworksai-site` or your personal account).
+1. Use the `Git-push-01/devworksai-site` repository.
 2. Go to **Settings → Pages → Source** → select **GitHub Actions**.
-3. Push to `main` to trigger the first deploy.
+3. The pharma page currently uses mock demos and makes no chat or social API requests. The existing live chat component and Worker are retained but not connected to the page; reconnecting them requires a separate implementation and launch review. If enabling them later, set the public Actions variables `VITE_CHAT_API_URL` and `VITE_TURNSTILE_SITE_KEY`; never put API secrets in browser variables.
+4. Push to `main` to trigger the deploy. The workflow runs lint, dependency audit, and the production build before publishing.
 
 ### Manual Deploy (Alternative)
 
@@ -183,10 +189,23 @@ dig devworksai.io MX +short
 ## Notes
 
 - The `public/CNAME` file is included in every build — GitHub Pages needs it to serve the custom domain.
-- The `public/404.html` handles SPA routing — GitHub Pages returns it for unknown paths, and the script redirects back to the React router.
-- Contact is via `mailto:` links. The only backend is the pharma chat demo proxy in `worker/` (see `worker/README.md`).
-- Social links (LinkedIn, GitHub) live in `src/constants.ts`. LinkedIn points to the company page; the GitHub URL is still a placeholder — update when ready.
+- The build prerenders `/`, `/web`, and `/pharma` as route-specific HTML, then generates a real `404.html` for GitHub Pages.
+- `sitemap.xml` is generated from the public route metadata during the build. `llms.txt` describes the public pages without setting crawler policy.
+- Public pages expose readable HTML, route metadata, JSON-LD, sitemap links, and `llms.txt` for agent/search discovery. The pharma page uses a fixed-response mock chat and a fictional social dashboard; neither calls an API or persists data.
+- GitHub Actions deploys only from `main`; manual runs from other branches build but do not publish. Site and Worker CI checks run separately.
+- Contact is via `mailto:` links. The existing, currently disconnected pharma chat proxy is in `worker/` (see `worker/README.md`).
+- Social links (LinkedIn, GitHub) live in `src/constants.ts`. GitHub points to [Git-push-01](https://github.com/Git-push-01); confirm the LinkedIn company page is the intended public profile.
 - Routes: `/` is the homepage, `/web` is the web development site, `/pharma` is the AI for Pharma page.
+
+### Future social-post previews
+
+The current dashboard uses fictional previews and commenters only. A real integration could evaluate
+[X embedded posts](https://developer.x.com/en/docs/x-for-websites/embedded-tweets/overview),
+[Instagram oEmbed](https://developers.facebook.com/documentation/instagram-platform/oembed.md/), and
+[TikTok embedded videos](https://developers.tiktok.com/docs/en/embed-videos), subject to platform access,
+terms, availability, and privacy review. Embedding a post does not grant permission to collect its comments
+or establish access to commenter profiles. Instagram restricts oEmbed content to front-end display, not
+extraction or analytics. Authorized comment ingestion and qualified human PV review require a separate design.
 
 ## License
 

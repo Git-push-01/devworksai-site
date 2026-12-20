@@ -3,22 +3,26 @@
 Site: `https://devworksai.io` (Vite + React 19 SPA on GitHub Pages; routes `/`, `/web`, `/pharma`; optional Cloudflare Worker chat).
 Business type: boutique B2B consultancy (AI-first engineering, systems integration, AI for pharmacovigilance).
 
-## Current state (verified 2026-10-17)
+## Current state (code review 2026-12-20)
 
-These are the structural SEO gaps in the code today. They are what the checklist below fixes.
+Reviewed against merged commit `246179f`. The current environment could not resolve `devworksai.io`, so the live site's HTTP responses and DNS are not verified here.
+
+The branch work in progress is noted below; anything not marked implemented remains a gap. Confirm the deployed build after merge.
 
 | Finding | Impact |
 |---------|--------|
-| `index.html` has one static `<title>`, description, canonical (`https://devworksai.io/`), and OG tags **for every route**. `/web` and `/pharma` would all canonicalize to the homepage. | Google may consolidate the three pages into one. Highest-priority fix. |
-| Client-side rendering only. The built `index.html` contains an empty `<div id="root">`. | Crawlers and AI answer engines that do not run JS see nothing. Needs prerender/SSG. |
-| GitHub Pages SPA trick: deep links hit `404.html` and redirect via JS. Live `GET /pharma` returns **HTTP 404**. | Search engines can treat the pages as not found. Needs real static files per route. |
-| `<Route path="*" element={<Navigate to="/" />}>` | Unknown URLs redirect to home (soft-404 behaviour). Needs a real 404 page with a 404 status. |
-| No structured data (JSON-LD). | No rich results, weaker entity understanding. |
+| **Implemented on `feature/tweaks-minor`:** route-specific title, description, canonical, and OG/Twitter metadata are rendered into each static route. | Verify production output after merge. |
+| **Implemented on `feature/tweaks-minor`:** `/`, `/web`, and `/pharma` are prerendered with content in the HTML and hydrated by React. | Verify each built route without JavaScript and after deployment. |
+| **Implemented on `feature/tweaks-minor`:** `/web/index.html`, `/pharma/index.html`, and `404.html` are generated; the query-string redirect is removed. | Verify GitHub Pages returns 200 for routes and HTTP 404 for unknown paths. |
+| **Implemented on `feature/tweaks-minor`:** unknown routes render a helpful NotFound page rather than redirecting home. | Confirm live 404 status and content after deployment. |
+| **Implemented on `feature/tweaks-minor`:** Organization, WebSite, Service, and BreadcrumbList JSON-LD are emitted from route metadata. | Validate schemas with Google and schema.org tools after deployment; review claims. |
 | No privacy/terms pages, no analytics, no consent handling. | Trust and compliance. |
-| `sitemap.xml` has no `lastmod`; same OG image on all pages; no `twitter:site`. | Minor. |
+| Sitemap routes are now generated from route metadata, but there is no `lastmod`; all pages still share one OG image and `twitter:site` is unset. | Minor; do not emit inaccurate modification dates or invented social handles. |
 | `robots.txt` is fine but has no AI-crawler policy decision. | Business decision. |
+| Public pages are now prerendered and `llms.txt` summarizes the site; `llms.txt` is an informal discovery convention, not a permission or access-control protocol. | Confirm crawler policy separately for search/retrieval and model training. |
+| The pharma chat remains a browser demo protected by Turnstile and quotas; there is no public agent API. | Do not weaken abuse controls. Consider a separate, documented, scoped read-only interface only if agent interaction becomes a product requirement. |
 | GitHub Pages cannot set response headers (CSP, HSTS preload, X-Frame-Options, cache). | Needs a CDN in front (Cloudflare) or a meta-tag fallback. |
-| 6 high `npm audit` advisories in prod deps. | Security hygiene. |
+| Pre-fix scan found 5 high + 1 critical site advisory and 3 high + 2 moderate Worker advisories. Compatible `npm audit fix` updates have since reported zero; rerun audits/builds to verify. | Security hygiene. |
 
 ---
 

@@ -13,6 +13,10 @@ export default function Footer() {
         <div className="md:col-span-6">
           <Wordmark className="text-5xl md:text-6xl" />
           <p className="mt-5 max-w-sm text-ink-2">{SITE.tagline}</p>
+          <p className="mt-4 max-w-md text-sm text-ink-2">
+            The pharma assistant is a demo only. Do not enter patient data, personal data, or confidential
+            information. Verify its output with QA or Regulatory; it is not legal or regulatory advice.
+          </p>
         </div>
 
         <div className={`${col} md:col-span-2`}>

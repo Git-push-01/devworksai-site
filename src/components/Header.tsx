@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { NAV_LINKS, SITE } from '../constants';
@@ -23,6 +23,7 @@ export function Wordmark({ className }: { className?: string }) {
 export default function Header() {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const close = () => setOpen(false);
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     cn(
@@ -55,10 +56,12 @@ export default function Header() {
         <div className="flex items-center gap-1 md:hidden">
           <ThemeToggle />
           <button
+            ref={menuButtonRef}
             type="button"
             className="grid size-10 place-items-center"
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
+            aria-controls="mobile-navigation"
             onClick={() => setOpen((v) => !v)}
           >
             {open ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}
@@ -66,20 +69,29 @@ export default function Header() {
         </div>
       </Container>
 
-      {open && (
-        <nav aria-label="Mobile" className="border-t border-rule bg-paper md:hidden">
-          <Container className="flex flex-col py-4">
-            {NAV_LINKS.map((l) => (
-              <Link key={l.to} to={l.to} onClick={close} className="display border-b border-rule py-4 text-3xl">
-                {l.label}
-              </Link>
-            ))}
-            <Link to={{ pathname, hash: '#contact' }} onClick={close} className="display py-4 text-3xl text-accent">
-              Contact
+      <nav
+        id="mobile-navigation"
+        aria-label="Mobile"
+        hidden={!open}
+        className="border-t border-rule bg-paper md:hidden"
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') {
+            close();
+            menuButtonRef.current?.focus();
+          }
+        }}
+      >
+        <Container className="flex flex-col py-4">
+          {NAV_LINKS.map((l) => (
+            <Link key={l.to} to={l.to} onClick={close} className="display border-b border-rule py-4 text-3xl">
+              {l.label}
             </Link>
-          </Container>
-        </nav>
-      )}
+          ))}
+          <Link to={{ pathname, hash: '#contact' }} onClick={close} className="display py-4 text-3xl text-accent">
+            Contact
+          </Link>
+        </Container>
+      </nav>
     </header>
   );
 }

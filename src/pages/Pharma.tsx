@@ -1,6 +1,8 @@
-import PharmaChat from '../components/PharmaChat';
+import { lazy, Suspense } from 'react';
+import MockPharmaChat from '../components/MockPharmaChat';
 import { Container, PageHero, Reveal, SectionHead, TextLink } from '../components/ui';
 import { pad2 } from '../lib/pad2';
+import { PageMetadata } from '../seo';
 
 // Draft copy; to be refined in the messaging pass.
 const steps = [
@@ -18,15 +20,17 @@ const steps = [
   },
 ];
 
-const assurances = ['Human review at every decision', 'Cited sources', 'Full audit trail'];
+const assurances = ['Human review', 'Public-source approach', 'Mock demonstrations'];
+const SocialMonitorDemo = lazy(() => import('../components/SocialMonitorDemo'));
 
 export default function Pharma() {
   return (
     <>
+      <PageMetadata page="pharma" />
       <section className="border-b border-rule">
         <PageHero
           label="AI for pharma"
-          title={<>AI workflows for <em>pharmacovigilance.</em></>}
+          title={<>AI workflows for <em className="break-words">pharmacovigilance.</em></>}
           lead="Faster, more consistent drug safety operations with AI that keeps people in the loop."
           primary={{ to: '/pharma#contact', label: 'Get in touch' }}
           secondary={{ to: '/pharma#demo', label: 'Try the demo' }}
@@ -64,11 +68,24 @@ export default function Pharma() {
 
       <section id="demo" className="bg-paper-2 py-24 md:py-36">
         <Container>
-          <SectionHead index="02" label="Live demo" title={<>Inspection readiness <em>assistant</em></>}>
-            Ask whether a process is required by FDA or ICH pharmacovigilance rules. Answers cite the
-            source and include a suggested response for the inspector.
+          <SectionHead index="02" label="Mock demo" title={<>Inspection readiness <em>assistant</em></>}>
+            Explore a simulated inspection-readiness conversation using fixed examples.
           </SectionHead>
-          <PharmaChat />
+          <MockPharmaChat />
+          <div className="mt-8">
+            <TextLink to="/pharma#social-monitoring">Explore the social monitoring mock dashboard</TextLink>
+          </div>
+        </Container>
+      </section>
+
+      <section id="social-monitoring" className="py-24 md:py-36">
+        <Container>
+          <SectionHead index="03" label="Mock demo" title={<>Social safety <em>monitoring</em></>}>
+            Explore an illustrative dashboard for reviewing potential safety mentions on sponsored posts.
+          </SectionHead>
+          <Suspense fallback={<p>Loading mock dashboard…</p>}>
+            <SocialMonitorDemo />
+          </Suspense>
         </Container>
       </section>
 
