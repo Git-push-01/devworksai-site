@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { buttonClass } from '../lib/button';
+import { mockSafetyReview } from '../lib/mockSafetyReview';
 
 type Platform = 'X' | 'Instagram' | 'TikTok';
 type ReviewStatus = 'New' | 'Reviewed' | 'Follow-up needed' | 'Not a case';
@@ -250,6 +251,25 @@ export default function SocialMonitorDemo() {
                       <div><dt className="text-ink-2">Example time</dt><dd>{comment.posted}</dd></div>
                       <div className="sm:col-span-2"><dt className="text-ink-2">Example rationale</dt><dd>{comment.rationale}</dd></div>
                     </dl>
+                    <div className="mt-4 border-t border-rule pt-4">
+                      <p className="text-sm font-semibold">Mock case-element review · human decision required</p>
+                      <p className="mt-1 text-sm text-ink-2">
+                        Fixed demonstration, not an AI assessment. Mentioning an element does not establish it.
+                      </p>
+                      <dl className="mt-3 space-y-3 text-sm">
+                        {mockSafetyReview(comment.potential).map((item) => (
+                          <div key={item.element}>
+                            <dt className="font-semibold">{item.element}: {item.status}</dt>
+                            <dd className="text-ink-2">{item.evidence}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                      <p className="mt-3 text-sm text-ink-2">
+                        A qualified PV reviewer must assess case validity, seriousness, causality, reporting
+                        requirements, and follow-up. This demo makes no reportability decision or submission.
+                        See <a className="underline" href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/e2dr1-post-approval-safety-data-definitions-and-standards-management-and-reporting-individual-case" target="_blank" rel="noopener noreferrer">FDA’s ICH E2D(R1) guidance</a>.
+                      </p>
+                    </div>
                     <details className="group relative mt-3">
                       <summary className="cursor-pointer text-sm font-semibold text-accent">
                         Hover, focus or tap for example details
