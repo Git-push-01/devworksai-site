@@ -1,75 +1,54 @@
-import { SITE } from '../constants';
+import { Link } from 'react-router-dom';
+import { NAV_LINKS, SITE } from '../constants';
+import { Wordmark } from './Header';
+import { Container } from './ui';
+
+const col = 'flex flex-col gap-3 text-[0.9375rem]';
+const link = 'text-ink-2 transition-colors hover:text-accent';
 
 export default function Footer() {
   return (
-    <footer>
-      <div className="footer-inner">
-        <div className="footer-grid">
-          <div className="footer-brand">
-            <a href="#" className="logo">
-              <div className="logo-icon" />
-              {SITE.name}
-            </a>
-            <p>
-              AI-first software engineering and consulting. Practical systems for
-              teams that ship.
-            </p>
-          </div>
-          <div className="footer-col">
-            <h4>Company</h4>
-            <a href="#about">About</a>
-            <a href="#work">Work</a>
-            <a href="#services">Services</a>
-            <a href="#contact">Contact</a>
-          </div>
-          <div className="footer-col">
-            <h4>Services</h4>
-            <a href="#services">AI Workflows</a>
-            <a href="#services">Engineering Enablement</a>
-            <a href="#services">Automation</a>
-            <a href="#services">Web Development</a>
-          </div>
-          <div className="footer-col">
-            <h4>Connect</h4>
-            <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-            <a
-              href={SITE.social.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              LinkedIn ↗
-            </a>
-            <a
-              href={SITE.social.github}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub ↗
-            </a>
-          </div>
+    <footer className="border-t border-rule bg-paper-2">
+      <Container className="grid gap-12 py-16 md:grid-cols-12 md:py-20">
+        <div className="md:col-span-6">
+          <Wordmark className="text-5xl md:text-6xl" />
+          <p className="mt-5 max-w-sm text-ink-2">{SITE.tagline}</p>
         </div>
-        <div className="footer-bottom">
+
+        <div className={`${col} md:col-span-2`}>
+          <p className="label mb-1">Practice</p>
+          {NAV_LINKS.map((l) => (
+            <Link key={l.to} to={l.to} className={link}>
+              {l.label}
+            </Link>
+          ))}
+        </div>
+
+        <div className={`${col} md:col-span-2`}>
+          <p className="label mb-1">Elsewhere</p>
+          <a href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer" className={link}>
+            LinkedIn
+          </a>
+          <a href={SITE.social.github} target="_blank" rel="noopener noreferrer" className={link}>
+            GitHub
+          </a>
+        </div>
+
+        <div className={`${col} md:col-span-2`}>
+          <p className="label mb-1">Contact</p>
+          <a href={`mailto:${SITE.email}`} className={link}>
+            {SITE.email}
+          </a>
+        </div>
+      </Container>
+
+      <div className="border-t border-rule">
+        <Container className="flex flex-col gap-2 py-6 text-sm text-ink-2 sm:flex-row sm:justify-between">
           <span>
-            &copy; {new Date().getFullYear()} {SITE.name} LLC. All rights
-            reserved.
+            &copy; {new Date().getFullYear()} {SITE.name} LLC. All rights reserved.
           </span>
-          <div className="footer-social">
-            <a
-              href={SITE.social.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              LinkedIn
-            </a>
-            <a
-              href={SITE.social.github}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub
-            </a>
-          </div>
-        </div>
+          <span className="font-mono text-xs">{SITE.domain}</span>
+        </Container>
       </div>
     </footer>
   );

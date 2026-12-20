@@ -7,8 +7,15 @@ Business website for DevWorks AI LLC. Built with Vite + React + TypeScript, depl
 - **Vite 8** — fast builds, static output
 - **React 19** — component-driven UI
 - **TypeScript** — strict mode
+- **Tailwind CSS v4** — utility styling; design tokens live in `src/index.css`
+- **Schibsted Grotesk + Hanken Grotesk + JetBrains Mono** — bundled via Fontsource (no external font requests)
+- **lucide-react** — icons
 - **react-router-dom** — client-side routing with GitHub Pages SPA redirect
 - **GitHub Pages** — static hosting via Actions
+
+## Design System
+
+Light-first editorial look (off-white, deep forest ink, one green accent). Dark mode is opt-in through the header toggle and is stored in `localStorage`. Colors are CSS variables (`--paper`, `--ink`, `--accent`, `--logo-*`) swapped by `:root[data-theme='dark']`.
 
 ## Local Development
 
@@ -31,24 +38,34 @@ npm run preview
 ```
 src/
 ├── components/
-│   ├── Header.tsx        # Sticky nav with mobile menu
-│   ├── Footer.tsx        # Footer with CTA banner
-│   ├── Layout.tsx        # Shared layout (header/main/footer)
-│   └── ScrollToTop.tsx   # Reset scroll on route change
+│   ├── Layout.tsx        # Header + outlet + footer shell
+│   ├── Header.tsx        # Sticky nav, wordmark, mobile menu
+│   ├── Footer.tsx
+│   ├── Logo.tsx          # Theme-aware brand mark (inline SVG)
+│   ├── ThemeToggle.tsx   # Light/dark switch
+│   ├── ContactCTA.tsx    # Shared contact block
+│   ├── PharmaChat.tsx    # Inspection readiness demo (styles in chat.css)
+│   └── ui.tsx            # Container, Reveal, PageHero, SectionHead, IndexLabel, TagList, ButtonLink, TextLink
+├── lib/
+│   ├── cn.ts             # Class name helper
+│   ├── button.ts         # Shared button classes (links and <button>s)
+│   └── pad2.ts           # 0 -> "01" list numbering
 ├── pages/
-│   ├── Home.tsx          # Hero, value props, previews
-│   ├── Services.tsx      # Full service offerings
-│   ├── About.tsx         # Company positioning
-│   ├── Capabilities.tsx  # Capability/case-study cards
-│   └── Contact.tsx       # Email CTA, engagement types
+│   ├── Home.tsx          # Homepage: practice areas, approach
+│   ├── WebSite.tsx       # Engineering & web page
+│   └── Pharma.tsx        # AI for Pharma page
 ├── constants.ts          # Shared site config
-├── index.css             # Global styles + design system
+├── fonts.css             # Latin-only @font-face rules for the three variable fonts
+├── index.css             # Tailwind import, tokens, base styles
+├── chat.css              # Chat demo styles
 ├── main.tsx              # Entry point
 └── App.tsx               # Router config
 public/
 ├── CNAME                 # Custom domain for GitHub Pages
 ├── 404.html              # SPA redirect for GitHub Pages
-├── favicon.svg
+├── favicon.svg           # Tree-only mark
+├── apple-touch-icon.png
+├── og-image.png          # Social share image
 ├── robots.txt
 └── sitemap.xml
 ```
@@ -167,8 +184,9 @@ dig devworksai.io MX +short
 
 - The `public/CNAME` file is included in every build — GitHub Pages needs it to serve the custom domain.
 - The `public/404.html` handles SPA routing — GitHub Pages returns it for unknown paths, and the script redirects back to the React router.
-- All contact is via `mailto:` links — no backend or form service required.
-- Social links (LinkedIn, GitHub) are placeholder URLs in `src/constants.ts` — update when ready.
+- Contact is via `mailto:` links. The only backend is the pharma chat demo proxy in `worker/` (see `worker/README.md`).
+- Social links (LinkedIn, GitHub) live in `src/constants.ts`. LinkedIn points to the company page; the GitHub URL is still a placeholder — update when ready.
+- Routes: `/` is the homepage, `/web` is the web development site, `/pharma` is the AI for Pharma page.
 
 ## License
 

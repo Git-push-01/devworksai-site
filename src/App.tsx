@@ -1,47 +1,45 @@
-import { useEffect } from 'react';
-import Header from './components/Header';
-import Footer from './components/Footer';
-import Hero from './sections/Hero';
-import Services from './sections/Services';
-import FocusAreas from './sections/FocusAreas';
-import Capabilities from './sections/Capabilities';
-import Work from './sections/Work';
-import About from './sections/About';
-import Testimonial from './sections/Testimonial';
-import ContactBanner from './sections/ContactBanner';
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import Layout from './components/Layout';
+import Home from './pages/Home';
+import WebSite from './pages/WebSite';
+
+const Pharma = lazy(() => import('./pages/Pharma'));
+
+// Scrolls to the #hash target after navigation, or to the top on a new route.
+function ScrollManager() {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      document.getElementById(hash.slice(1))?.scrollIntoView();
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [pathname, hash]);
+
+  return null;
+}
 
 export default function App() {
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' },
-    );
-
-    document.querySelectorAll('.fade-in').forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <>
-      <Header />
-      <main>
-        <Hero />
-        <Services />
-        <FocusAreas />
-        <Capabilities />
-        <Work />
-        <About />
-        <Testimonial />
-        <ContactBanner />
-      </main>
-      <Footer />
-    </>
+    <BrowserRouter>
+      <ScrollManager />
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/web" element={<WebSite />} />
+          <Route
+            path="/pharma"
+            element={
+              <Suspense fallback={null}>
+                <Pharma />
+              </Suspense>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }

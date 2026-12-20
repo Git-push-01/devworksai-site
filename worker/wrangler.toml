@@ -1,0 +1,21 @@
+name = "devworks-pv-assistant"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+workers_dev = false
+
+[vars]
+ALLOWED_ORIGINS = "https://devworksai.io"
+MODEL = "claude-sonnet-4-5"
+CHAT_ENABLED = "true"
+PER_USER_LIMIT = "5"
+GLOBAL_DAILY_LIMIT = "100"
+
+[[durable_objects.bindings]]
+name = "LIMITER"
+class_name = "Limiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Limiter"]
+
+# Secrets (never commit): wrangler secret put ANTHROPIC_API_KEY | TURNSTILE_SECRET | HASH_SALT
